@@ -43,10 +43,10 @@ class ApiConfig {
   static const String activities = '$baseUrl/activities';
   static const String emailsSend = '$baseUrl/emails/send';
 
-  /// File attachments. Not on the Laravel API yet — see
-  /// docs/mobile_api_contract.md. The web app writes every upload to both
-  /// the VPS disk and Google Drive; the mobile client just uploads here
-  /// and the server handles both copies.
+  /// File attachments. Served by Api\AttachmentController on the Laravel
+  /// side — see docs/mobile_api_contract.md. The server writes every upload
+  /// to both the VPS disk and Google Drive; the mobile client just uploads
+  /// here and the server handles both copies.
   static const String attachments = '$baseUrl/attachments';
 
   /// How long to wait before giving up on a request. Prevents the app
