@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# Pre-commit gate for the Flutter app.
+#
+# Runs the same fast checks CI runs, so a breaking change (e.g. a
+# dependency major-version bump that removes an API) fails here in
+# seconds instead of during a 2-minute `flutter run` later.
+#
+# Enabled automatically because the repo sets:  git config core.hooksPath tool/git-hooks
+# Skip once with:   git commit --no-verify
+# Skip the test run: PRECOMMIT_SKIP_TESTS=1 git commit ...
+
+set -e
+
+# Only run when Dart/pubspec files are part of this commit.
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+echo "$staged" | grep -qE '\.dart$|(^|/)pubspec\.(yaml|lock)$' || {
+  exit 0
+}
+
+FLUTTER="${FLUTTER_BIN:-flutter}"
+command -v "$FLUTTER" >/dev/null 2>&1 || FLUTTER="flutter.bat"
+
+echo "pre-commit: flutter analyze"
+"$FLUTTER" analyze
+
+if [ "${PRECOMMIT_SKIP_TESTS:-0}" != "1" ]; then
+  echo "pre-commit: flutter test"
+  "$FLUTTER" test
+fi
+
+# If pubspec.yaml changed, pubspec.lock must move with it.
+if echo "$staged" | grep -qE '(^|/)pubspec\.yaml$'; then
+  if ! echo "$staged" | grep -qE '(^|/)pubspec\.lock$'; then
+    echo
+    echo "pre-commit: pubspec.yaml is staged but pubspec.lock is not."
+    echo "  Run 'flutter pub get' and 'git add pubspec.lock' so dependency"
+    echo "  versions stay pinned and reproducible."
+    exit 1
+  fi
+fi
+
+echo "pre-commit: ok"

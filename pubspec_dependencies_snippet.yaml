@@ -1,0 +1,8 @@
+# Add these three lines under the existing `dependencies:` section of
+# your project's pubspec.yaml (the one flutter create already generated).
+# Don't replace the whole file — just merge these three lines in
+# alongside the existing `flutter:` and `cupertino_icons:` entries.
+
+  http: ^1.2.0
+  provider: ^6.1.2
+  flutter_secure_storage: ^9.2.2
